@@ -1,0 +1,24 @@
+name: Native Channel Question checks
+on:
+  push:
+    branches:
+      - feat/native-channel-questions
+  pull_request:
+    branches:
+      - main
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check modified JavaScript syntax
+        run: |
+          node --check lib/Utils/messages.js
+          node --check lib/Socket/messages-send.js
+          node --check lib/Socket/newsletter.js
+          node --check lib/Types/Mex.js
+      - name: Test native Channel Question support
+        run: npm test
