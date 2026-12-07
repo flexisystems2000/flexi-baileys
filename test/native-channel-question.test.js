@@ -22,6 +22,7 @@ test('adds the native Channel questiontype metadata node', async () => {
 test('checks Channel feature capabilities before exposing them', async () => {
   const socket = await read('../lib/Socket/newsletter.js');
   const types = await read('../lib/Socket/newsletter.d.ts');
+  const socketTypes = await read('../lib/Socket/messages-send.d.ts');
   const mex = await read('../lib/Types/Mex.js');
   assert.match(socket, /newsletterAdminCapabilities/);
   assert.match(socket, /QueryIds\.ADMIN_CAPABILITIES/);
