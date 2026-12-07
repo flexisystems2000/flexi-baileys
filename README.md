@@ -2131,3 +2131,24 @@ This fork includes additional enhancements and modifications by [Lia Wynn](https
 
 > [!CAUTION]
 > ⚠️ **Modification, removal, or misrepresentation of these credits is strictly prohibited. Any redistribution or fork must preserve this section in its original form without exception.**
+## Native Channel Questions
+
+Publish a real WhatsApp Channel Question using the native `questionMessage` payload. The socket adds the required `<meta questiontype="question"/>` node; this is not a poll or a text-message imitation.
+
+```js
+const channelJid = '123456789@newsletter'
+const capabilities = await sock.newsletterAdminCapabilities(channelJid)
+
+if (!capabilities.includes('QUESTIONS')) {
+  throw new Error('WhatsApp has not enabled Channel Questions for this account')
+}
+
+await sock.sendMessage(channelJid, {
+  question: {
+    text: 'What topics would you like us to cover next?'
+  }
+})
+```
+
+The server-side capability check matters: WhatsApp may acknowledge a publish request while silently discarding a feature that is not enabled for the account. Channel Questions are separate from Channel Polls and Channel Quizzes.
+
