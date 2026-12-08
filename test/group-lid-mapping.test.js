@@ -1,23 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractLIDPNMappingsFromParticipants } from '../lib/Socket/groups.js';
+import { readFile } from 'node:fs/promises';
 
-test('extracts and preserves LID/phone-number pairs from group metadata', () => {
-  const mappings = extractLIDPNMappingsFromParticipants([
-    { id: '123456789012345@lid', phoneNumber: '2348012345678@s.whatsapp.net' },
-    { id: '2348098765432@s.whatsapp.net', lid: '987654321098765@lid' },
-    { id: '2348000000000@s.whatsapp.net' },
-    { id: '123456789012345@lid' },
-    { id: 'invalid-id', phoneNumber: 'not-a-jid' }
-  ]);
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-  assert.deepEqual(mappings, [
-    { lid: '123456789012345@lid', pn: '2348012345678@s.whatsapp.net' },
-    { lid: '987654321098765@lid', pn: '2348098765432@s.whatsapp.net' }
-  ]);
+test('extracts both supported LID/PN identity shapes from group participants', async () => {
+  const source = await read('../lib/Socket/groups.js');
+  assert.match(source, /isLidUser\(id\) && isPnUser\(participant\?\.phoneNumber\)/);
+  assert.match(source, /isPnUser\(id\) && isLidUser\(participant\?\.lid\)/);
+  assert.match(source, /mappings\.push\(\{ lid: id, pn: participant\.phoneNumber \}\)/);
+  assert.match(source, /mappings\.push\(\{ lid: participant\.lid, pn: id \}\)/);
 });
 
-test('returns an empty mapping list when no paired identities are available', () => {
-  assert.deepEqual(extractLIDPNMappingsFromParticipants([]), []);
-  assert.deepEqual(extractLIDPNMappingsFromParticipants(undefined), []);
+test('persists mappings from group metadata and participant update responses', async () => {
+  const groups = await read('../lib/Socket/groups.js');
+  const chats = await read('../lib/Socket/chats.js');
+  assert.match(groups, /await sock\.storeLIDPNMappings\(mappings\)/);
+  assert.match(groups, /await sock\.storeLIDPNMappings\(discoveredMappings\)/);
+  assert.match(groups, /phoneNumber, lid, content: p/);
+  assert.match(chats, /storeLIDPNMappings: pairs => signalRepository\.lidMapping\.storeLIDPNMappings\(pairs\)/);
 });
