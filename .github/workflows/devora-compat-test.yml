@@ -1,0 +1,33 @@
+name: Devora compatibility sandbox
+on:
+  push:
+    branches:
+      - test/devora-compatibility-node22
+  workflow_dispatch:
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install fork and native bridge
+        run: npm install --no-audit --no-fund
+      - name: Run upstream package tests
+        run: npm test
+      - name: Verify CommonJS compatibility with Devora's current imports
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const baileys = require('@flexisystems/baileys');
+          assert.equal(typeof baileys.default, 'function', 'default makeWASocket export');
+          assert.equal(typeof baileys.fetchLatestBaileysVersion, 'function', 'fetchLatestBaileysVersion export');
+          assert.ok(baileys.DisconnectReason && typeof baileys.DisconnectReason === 'object', 'DisconnectReason export');
+          assert.ok(baileys.DisconnectReason.loggedOut !== undefined, 'DisconnectReason.loggedOut');
+          console.log('PASS: Node 22 CommonJS require and all Devora-imported exports are compatible.');
+          NODE
+      - name: Verify package can be packed
+        run: npm pack --dry-run
