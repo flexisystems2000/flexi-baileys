@@ -21,7 +21,7 @@ jobs:
         run: |
           node <<'NODE'
           const assert = require('node:assert/strict');
-          const baileys = require('@flexisystems/baileys');
+          const baileys = require('./lib/index.js');
           assert.equal(typeof baileys.default, 'function', 'default makeWASocket export');
           assert.equal(typeof baileys.fetchLatestBaileysVersion, 'function', 'fetchLatestBaileysVersion export');
           assert.ok(baileys.DisconnectReason && typeof baileys.DisconnectReason === 'object', 'DisconnectReason export');
